@@ -1,5 +1,13 @@
 # Setup Guide — New Machine
 
+## Prerequisites
+
+- Python 3.11 or higher
+- Node.js 18+ (only required for Node.js framework support)
+- npm (comes with Node.js)
+
+---
+
 ## Step 1: Install Python Dependencies
 
 ```bash
@@ -26,52 +34,86 @@ ANTHROPIC_API_KEY=sk-ant-api03-your-key-here
 
 Get your key from: https://console.anthropic.com/settings/keys
 
-## Step 4: Run the Demo
+---
+
+## Step 4: Choose Your Framework
+
+### Option A — Python Project (pytest)
 
 ```bash
-python main.py
+python main.py --framework python
 ```
 
-This will:
-- Start the demo app (v2 — broken UI)
-- Run the test suite (tests fail)
-- Agent detects failures and asks Claude AI to heal them
-- Tests get rewritten automatically
-- HTML report generated in `./reports/`
+Points at the built-in Python demo test suite (`tests/`).
 
-## Step 5: Adapt for Node.js / JavaScript Playwright
+### Option B — Node.js Project (Playwright Test)
 
-This agent is currently built for **Python Playwright + pytest**.
+```bash
+# Install Node.js test dependencies for the demo suite
+cd tests_node && npm install && cd ..
 
-If your project uses **Node.js + JavaScript Playwright**, ask Claude Code (or any AI) to adapt it with this prompt:
+# Run Node.js demo
+python main.py --framework nodejs
+```
 
-> "I have a self-healing test agent in the `self-healing-agent/` folder.
-> It currently runs Python pytest. I need you to adapt it to work with
-> my Node.js Playwright project which uses JavaScript test files (.spec.js).
-> The test runner is `npx playwright test`. Please update:
-> - `agent/failure_detector.py` to run `npx playwright test` and parse its output
-> - `agent/test_rewriter.py` to handle JavaScript/async syntax
-> Point it at my test folder: [your test folder path here]"
+Points at the built-in Node.js demo test suite (`tests_node/`).
+
+### Option C — Your Own Node.js Project
+
+```bash
+python main.py \
+  --framework nodejs \
+  --project-dir /path/to/your/node/project \
+  --test-file /path/to/your/node/project/tests/login.spec.js \
+  --base-url http://localhost:3000
+```
+
+- `--project-dir` = folder containing your `package.json`
+- `--test-file` = the `.spec.js` or `.spec.ts` file to heal
+- `--base-url` = where your app is running
 
 ---
 
-## CLI Reference
+## Step 5: View Reports
+
+After each run, reports are in `./reports/`:
+- `heal_report_*.html` — Open in browser for visual summary
+- `heal_report_*.json` — Machine-readable, for CI/dashboards
+
+---
+
+## CLI Quick Reference
 
 | Command | Description |
 |---|---|
-| `python main.py` | Full demo (v2 broken app, agent heals) |
-| `python main.py --app-version v1` | Run against working app (all pass) |
-| `python main.py --no-heal` | Run tests only, skip healing |
-| `python main.py --test-file path/to/tests` | Point at your own test file |
-| `python main.py --port 3000` | Use a custom port |
-| `python docs/generate_docs.py` | Regenerate PDF documentation |
-
-## Reports
-
-After each run, reports are saved to `./reports/`:
-- `heal_report_*.html` — Open in browser, visual summary
-- `heal_report_*.json` — Machine-readable, for dashboards/CI
+| `python main.py` | Full demo (auto-detect framework) |
+| `python main.py --framework python` | Python/pytest mode |
+| `python main.py --framework nodejs` | Node.js/Playwright Test mode |
+| `python main.py --no-heal` | Run tests only, no healing |
+| `python main.py --app-version v1` | Run against working demo app |
+| `python main.py --port 3000` | Custom port |
+| `python docs/generate_docs.py` | Regenerate PDF docs |
 
 ---
 
-*Self-Healing Test Automation Agent v1.0.0*
+## Node.js Adapter — How It Works
+
+The agent uses Python as the orchestrator brain and calls Node.js as a subprocess:
+
+```
+Python (brain)
+    |
+    ├── runs: npx playwright test --reporter=json
+    ├── parses: Playwright Test JSON output
+    ├── sends DOM to Claude AI
+    ├── rewrites: .spec.js files (async/await syntax)
+    └── verifies: reruns the specific test
+```
+
+Your machine needs both Python and Node.js installed.
+The LangGraph + Claude AI healing logic is identical for both frameworks.
+
+---
+
+*Self-Healing Test Automation Agent v1.1.0*
+*Supports: Python (pytest) | Node.js (@playwright/test)*

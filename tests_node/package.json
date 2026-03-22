@@ -1,0 +1,13 @@
+{
+  "name": "self-healing-agent-node-tests",
+  "version": "1.0.0",
+  "description": "Demo Node.js Playwright test suite for the Self-Healing Agent",
+  "scripts": {
+    "test": "npx playwright test",
+    "test:report": "npx playwright test --reporter=json",
+    "test:headed": "npx playwright test --headed"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0"
+  }
+}

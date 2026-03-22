@@ -1,31 +1,34 @@
 # Self-Healing Test Automation Agent
 ## Enterprise Onboarding Guide
 
-> **Version**: 1.0.0
+> **Version**: 1.1.0
 > **Author**: SDET Engineer | AI Agent Developer
 > **Last Updated**: March 2026
-> **Support**: Available via enterprise retainer plan
+> **Supports**: Python (pytest) | Node.js (Playwright Test)
 
 ---
 
 ## Table of Contents
 
 1. [What is the Self-Healing Agent?](#1-what-is-the-self-healing-agent)
-2. [Business Problem It Solves](#2-business-problem-it-solves)
-3. [How It Works - Non-Technical Overview](#3-how-it-works)
-4. [System Requirements](#4-system-requirements)
-5. [Installation & Setup](#5-installation--setup)
-6. [Running Your First Heal Session](#6-running-your-first-heal-session)
-7. [Understanding the Reports](#7-understanding-the-reports)
-8. [Integrating with Your CI/CD Pipeline](#8-integrating-with-cicd)
-9. [Pricing & Support Plans](#9-pricing--support-plans)
-10. [FAQ](#10-faq)
+2. [Framework Support](#2-framework-support)
+3. [Business Problem It Solves](#3-business-problem-it-solves)
+4. [How It Works](#4-how-it-works)
+5. [System Requirements](#5-system-requirements)
+6. [Installation & Setup](#6-installation--setup)
+7. [Running Your First Heal Session](#7-running-your-first-heal-session)
+8. [Understanding the Reports](#8-understanding-the-reports)
+9. [Integrating with Your CI/CD Pipeline](#9-integrating-with-cicd)
+10. [Pricing & Support Plans](#10-pricing--support-plans)
+11. [FAQ](#11-faq)
 
 ---
 
 ## 1. What is the Self-Healing Agent?
 
 The **Self-Healing Test Automation Agent** is an AI-powered system that automatically detects and repairs broken UI test selectors — without any human intervention.
+
+It supports both **Python** (pytest + Playwright) and **Node.js** (Playwright Test with JavaScript or TypeScript) projects from a single installation.
 
 ### The Old Way (Without the Agent)
 
@@ -40,12 +43,9 @@ Manually finds new selectors (2-3 days)
      |
      v
 Manually updates each test file
-     |
-     v
-Commits, pipeline runs again
 ```
 
-**Result**: 2-5 days of engineering time lost. Pipeline blocked. Team frustrated.
+**Result**: 2-5 days of engineering time lost. Pipeline blocked.
 
 ### The New Way (With the Agent)
 
@@ -59,20 +59,37 @@ Self-Healing Agent detects failures (seconds)
 AI analyzes DOM and proposes new selectors (seconds)
      |
      v
-Agent patches test files automatically
+Agent patches test files automatically (.py or .spec.js)
      |
      v
 Agent verifies fixes by re-running tests
      |
      v
-Full heal report generated
+Full heal report generated (JSON + HTML)
 ```
 
-**Result**: Tests healed in minutes. Engineers focus on building, not fixing tests.
+**Result**: Tests healed in minutes. Engineers focus on building.
 
 ---
 
-## 2. Business Problem It Solves
+## 2. Framework Support
+
+| Capability | Python (pytest) | Node.js (Playwright Test) |
+|---|---|---|
+| Test Runner | `pytest` | `npx playwright test` |
+| Test Files | `test_*.py` | `*.spec.js` / `*.spec.ts` |
+| Selector Healing | Yes | Yes |
+| DOM Analysis | Yes (shared) | Yes (shared) |
+| Claude AI Integration | Yes (shared) | Yes (shared) |
+| File Rewriting | Python syntax | JavaScript/async syntax |
+| Reports | Yes (shared) | Yes (shared) |
+| CI/CD Integration | Yes | Yes |
+
+Both frameworks use the **same AI healing brain** — Claude AI and LangGraph. Only the test runner and file rewriter differ.
+
+---
+
+## 3. Business Problem It Solves
 
 ### The Real Cost of Broken Tests
 
@@ -86,372 +103,268 @@ Full heal report generated
 
 ### Who Needs This
 
-- **SaaS Companies** running frequent deployments (daily/weekly releases)
-- **E-Commerce Platforms** with constantly updated UI/UX
-- **FinTech & HealthTech** companies with compliance-critical test coverage
-- **Digital Agencies** maintaining test suites for multiple clients
-- **Enterprise QA Departments** with large Playwright/Selenium test suites
+- **SaaS Companies** — Python backend (pytest) or Node.js frontend (spec.js) — covered
+- **Full-Stack Teams** — Mixed Python + Node.js monorepos
+- **QA Departments** — Any team running Playwright tests
+- **Digital Agencies** — Managing test suites across multiple client frameworks
+- **Enterprise** — Large test suites in either Python or TypeScript
 
 ---
 
-## 3. How It Works
+## 4. How It Works
 
-The agent runs a **5-step healing loop** for each broken test:
+The agent runs a **5-step healing loop** regardless of framework:
 
 ### Step 1 - Detect
-The agent runs your test suite and intercepts failures. It captures:
-- Which test failed and why
-- Which HTML element selector broke
-- The URL where the failure occurred
+Runs your test suite (`pytest` or `npx playwright test`) and captures which tests failed and which selectors broke.
 
 ### Step 2 - Analyze
-The agent opens the failing page in a headless browser and:
-- Takes a screenshot of the current page
-- Captures the full HTML structure (DOM)
-- Lists all interactive elements (buttons, inputs, links)
+Opens the failing page in headless Chromium:
+- Takes a screenshot
+- Captures the full HTML/DOM structure
+- Lists all interactive elements
 
 ### Step 3 - Ask AI
-The agent sends all captured context to Claude AI with the question:
-> "This selector `#login-btn` no longer exists. Looking at the current page DOM, what is the correct replacement selector?"
+Sends context to Claude AI:
+> "Selector `#login-btn` no longer exists. Here is the current DOM. What is the replacement?"
 
-Claude analyzes the page and responds with:
-- The healed selector (e.g., `.btn-signin`)
-- Confidence level (high/medium/low)
-- Reasoning for the choice
+Claude responds with a healed selector, confidence level, and reasoning.
 
 ### Step 4 - Validate
-Before touching your code, the agent verifies the proposed selector:
-- Opens the page in a real browser
-- Confirms the new selector finds the element
-- Confirms the element is visible and interactable
+Before touching any code, confirms the proposed selector actually exists on the live page.
 
 ### Step 5 - Repair & Verify
-The agent:
 - Creates a backup of your test file
-- Replaces the broken selector with the validated one
-- Re-runs the specific test to confirm it passes
-- Generates a detailed heal report
+- Replaces the broken selector (handles Python and JavaScript syntax)
+- Re-runs the test to confirm it passes
+- Generates a heal report
 
 ---
 
-## 4. System Requirements
+## 5. System Requirements
 
 ### Minimum Requirements
 
 | Component | Requirement |
 |---|---|
 | Operating System | Windows 10+, macOS 12+, Ubuntu 20.04+ |
-| Python | 3.11 or higher |
+| Python | 3.11 or higher (required for both frameworks) |
+| Node.js | 18+ (only required for Node.js framework) |
 | RAM | 4 GB minimum (8 GB recommended) |
-| Storage | 2 GB free space |
-| Internet | Required for AI API calls |
+| Internet | Required for Claude AI API calls |
 
 ### Required Accounts
 
 | Service | Purpose | Cost |
 |---|---|---|
-| Anthropic API | Powers the AI healing intelligence | Pay per use (~$0.01-0.05 per heal) |
-| (Optional) LangSmith | Agent monitoring and tracing | Free tier available |
+| Anthropic API | Powers the AI healing intelligence | ~$0.01-0.05 per heal session |
 
-### Supported Test Frameworks
+### Supported Test Files
 
-- **Playwright** (Python) - Primary support
-- **Playwright** (TypeScript/JavaScript) - Planned Q2 2026
-- **Selenium** (Python) - Planned Q3 2026
+| Framework | Extensions |
+|---|---|
+| Python | `test_*.py`, `*_test.py` |
+| Node.js | `*.spec.js`, `*.spec.ts`, `*.test.js`, `*.test.ts` |
 
 ---
 
-## 5. Installation & Setup
+## 6. Installation & Setup
 
-### Step 1 - Get the Agent
-
-```bash
-# Clone or extract the agent to your server
-cd /your/projects/directory
-# Extract self-healing-agent.zip OR receive via delivery
-```
-
-### Step 2 - Install Python Dependencies
+### Step 1 - Install Python Dependencies
 
 ```bash
-cd self-healing-agent
 pip install -r requirements.txt
-```
-
-### Step 3 - Install Playwright Browsers
-
-```bash
 playwright install chromium
 ```
 
-### Step 4 - Configure API Key
+### Step 2 - Configure API Key
 
 ```bash
-# Copy the example environment file
 cp .env.example .env
-
-# Open .env and add your Anthropic API key
-# ANTHROPIC_API_KEY=sk-ant-api03-your-key-here
+# Edit .env → ANTHROPIC_API_KEY=sk-ant-api03-your-key-here
 ```
 
-> **Where to get your API key**: Log in to console.anthropic.com > Settings > API Keys > Create Key
+### Step 3 - For Node.js Projects (Optional)
 
-### Step 5 - Point Agent at Your Tests
+Install the Node.js demo test dependencies:
+```bash
+cd tests_node && npm install && cd ..
+```
 
-Edit `.env` to configure your test suite path:
+For your own Node.js project — no extra install needed. The agent calls `npx playwright test` from your project directory.
+
+### Step 4 - Verify Installation
 
 ```bash
-# .env file
-ANTHROPIC_API_KEY=sk-ant-api03-your-key-here
-MAX_HEAL_ATTEMPTS=3
-REPORTS_DIR=./reports
+# Test Python framework (all should pass)
+python main.py --framework python --app-version v1 --no-heal
+
+# Test Node.js framework (all should pass)
+python main.py --framework nodejs --app-version v1 --no-heal
 ```
-
-### Step 6 - Verify Installation
-
-```bash
-python main.py --app-version v1 --no-heal
-```
-
-You should see all tests passing on the v1 (original) demo app. Installation is complete.
 
 ---
 
-## 6. Running Your First Heal Session
+## 7. Running Your First Heal Session
 
-### Demo Run (Recommended First Step)
-
-The agent comes with a built-in demo that simulates a UI update breaking tests:
+### Python Demo
 
 ```bash
-# Run the full demo:
-# 1. Starts demo app with v2 (broken) UI
-# 2. Runs tests (they fail)
-# 3. Agent heals them automatically
-# 4. Generates report
-
-python main.py
+# Starts v2 (broken) app, runs Python tests, heals them
+python main.py --framework python
 ```
 
-**Expected output:**
-```
-Phase 1: Starting Demo Application
-  [OK] App running at http://localhost:8765 (version: v2)
+### Node.js Demo
 
-Phase 2: Running Test Suite
-  [FAIL] 6 tests failed
-
-Phase 3: Analyzing Failures
-  [DETECTED] 6 test failure(s)
-
-Phase 4: Healing Failures
-  [1/6] Healing: test_login_valid_credentials
-    [HEALED] #username -> #user-email
-    [HEALED] #password -> #user-password
-    [HEALED] #login-btn -> .btn-signin
-
-Phase 5: Final Verification Run
-  [OK] All tests now passing after healing!
-
-Phase 6: Generating Reports
-  HTML: ./reports/heal_report_20260322_001.html
+```bash
+# Starts v2 (broken) app, runs JS tests, heals them
+python main.py --framework nodejs
 ```
 
-### Running Against Your Own Tests
+### Your Own Node.js Project
 
 ```bash
 python main.py \
-  --test-file /path/to/your/tests/test_suite.py \
-  --port 3000
+  --framework nodejs \
+  --project-dir /path/to/your/project \
+  --test-file /path/to/your/project/tests/login.spec.js \
+  --base-url http://localhost:3000
+```
+
+**Expected output (both frameworks):**
+```
+Phase 1: Starting Demo Application
+Phase 2: Running Test Suite
+  [FAIL] 6 tests failed
+Phase 3: Analyzing Failures
+  [DETECTED] 6 test failure(s)
+Phase 4: Healing Failures
+  [HEALED] #username -> #user-email
+  [HEALED] #password -> #user-password
+  [HEALED] #login-btn -> .btn-signin
+Phase 5: Final Verification
+  [OK] All tests now passing!
+Phase 6: Generating Reports
+  HTML: ./reports/heal_report_*.html
 ```
 
 ---
 
-## 7. Understanding the Reports
+## 8. Understanding the Reports
 
-After each healing session, the agent generates three reports:
+### HTML Report
 
-### Terminal Report
-Shown immediately in your console with color-coded results.
+Professional visual report showing:
+- Summary dashboard (total/healed/failed/heal rate)
+- Per-test healing details with before/after selectors
+- AI reasoning for each decision
+- Code diff (before/after in your test file)
 
-### JSON Report (`reports/heal_report_*.json`)
-Machine-readable report for integration with your dashboards:
+### JSON Report
+
+Machine-readable for CI/dashboards:
 ```json
 {
   "session_id": "20260322_143022_a1b2c3d4",
   "total_failures": 6,
   "healed_count": 6,
-  "failed_to_heal": 0,
   "records": [
     {
       "test_name": "test_login_valid_credentials",
       "broken_selector": "#login-btn",
       "healed_selector": ".btn-signin",
       "confidence": "high",
-      "healed": true,
-      "duration_seconds": 4.2
+      "healed": true
     }
   ]
 }
 ```
 
-### HTML Report (`reports/heal_report_*.html`)
-Professional visual report showing:
-- Summary dashboard (total/healed/failed/heal rate)
-- Per-test healing details with before/after selectors
-- AI reasoning for each healing decision
-- Code diff showing exactly what was changed
-
-Open this in any browser — ideal for sharing with management or clients.
-
 ---
 
-## 8. Integrating with CI/CD
+## 9. Integrating with CI/CD
 
-### GitHub Actions
+### GitHub Actions — Python Project
 
 ```yaml
-# .github/workflows/test-with-healing.yml
-name: Tests with Self-Healing
+- name: Run tests with self-healing
+  env:
+    ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+  run: python self-healing-agent/main.py --framework python --test-file tests/
+```
 
-on: [push, pull_request]
+### GitHub Actions — Node.js Project
 
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-
-      - name: Setup Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: '3.11'
-
-      - name: Install dependencies
-        run: |
-          pip install -r self-healing-agent/requirements.txt
-          playwright install chromium
-
-      - name: Run tests with self-healing
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python self-healing-agent/main.py --test-file tests/
-
-      - name: Upload heal report
-        uses: actions/upload-artifact@v3
-        if: always()
-        with:
-          name: heal-report
-          path: reports/
+```yaml
+- name: Run tests with self-healing
+  env:
+    ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+  run: |
+    python self-healing-agent/main.py \
+      --framework nodejs \
+      --project-dir . \
+      --test-file tests/login.spec.js \
+      --base-url http://localhost:3000
 ```
 
 ### GitLab CI
 
 ```yaml
-# .gitlab-ci.yml
 test-with-healing:
-  image: python:3.11
   script:
     - pip install -r self-healing-agent/requirements.txt
     - playwright install chromium
-    - python self-healing-agent/main.py --test-file tests/
-  artifacts:
-    paths:
-      - reports/
-    when: always
+    - python self-healing-agent/main.py --framework $FRAMEWORK
   variables:
     ANTHROPIC_API_KEY: $ANTHROPIC_API_KEY
-```
-
-### Jenkins Pipeline
-
-```groovy
-pipeline {
-    agent any
-    environment {
-        ANTHROPIC_API_KEY = credentials('anthropic-api-key')
-    }
-    stages {
-        stage('Test with Self-Healing') {
-            steps {
-                sh 'pip install -r self-healing-agent/requirements.txt'
-                sh 'playwright install chromium'
-                sh 'python self-healing-agent/main.py --test-file tests/'
-            }
-        }
-    }
-    post {
-        always {
-            archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true
-        }
-    }
-}
+    FRAMEWORK: nodejs   # or python
 ```
 
 ---
 
-## 9. Pricing & Support Plans
-
-### Licensing Options
+## 10. Pricing & Support Plans
 
 | Plan | Price | Includes |
 |---|---|---|
-| **Starter** | $2,000 one-time | Agent codebase, 1 test suite integration, email support |
-| **Professional** | $5,000 one-time | Starter + CI/CD integration, 3 suite integrations, 30-day support |
-| **Enterprise** | $8,000 one-time + $800/month | Full customization, unlimited suites, priority support, monthly updates |
+| **Starter** | $2,000 one-time | Single framework (Python OR Node.js), email support |
+| **Professional** | $5,000 one-time | Both frameworks, CI/CD integration, 30-day support |
+| **Enterprise** | $8,000 + $800/month | Full customization, both frameworks, priority support |
 | **SaaS Hosted** | $500/month | We run the agent, you get reports via API/email |
-
-### What's Included in All Plans
-
-- Full Python source code
-- Enterprise onboarding documentation (this guide)
-- Technical integration guide
-- Demo application and test suite
-- 1-hour onboarding call
-
-### API Cost Estimate
-
-The agent uses Claude AI API. Typical costs:
-- Simple selector heal (1 test): ~$0.01
-- Full suite of 50 tests: ~$0.50-$1.00
-- Monthly usage (daily deployments): ~$15-30/month
 
 ---
 
-## 10. FAQ
+## 11. FAQ
 
-**Q: Will the agent modify my test files without permission?**
-A: The agent always creates a backup (`.bak` file) before modifying any test file. You can use `--no-heal` flag to run in analysis-only mode.
+**Q: Do I need Python even for Node.js projects?**
+A: Yes — Python is the orchestrator brain. Node.js handles only the test runner. Both need to be installed on the machine.
 
-**Q: What if the agent heals a test incorrectly?**
-A: Every heal is verified by re-running the actual test. If the test still fails after the heal, the agent restores the backup automatically. False positives (wrong selector that makes a test pass incorrectly) are rare but possible — we recommend human review of heal reports.
+**Q: Will it modify my .spec.js files?**
+A: Yes, with a backup created first. Every change is verified by re-running the test before the backup is removed.
 
-**Q: Does the agent store our test code or page data?**
-A: No data is stored on our servers. The agent runs locally in your environment. Only the broken selector context and DOM snapshot are sent to Anthropic's API (covered by Anthropic's data policy).
+**Q: Does it handle TypeScript (.spec.ts)?**
+A: Yes — the rewriter handles both `.spec.js` and `.spec.ts` files. The selector replacement is syntax-aware.
 
-**Q: Can it heal tests written in TypeScript/JavaScript?**
-A: Python Playwright support is production-ready. TypeScript support is on the Q2 2026 roadmap.
-
-**Q: How does it handle authentication-protected pages?**
-A: The agent can be configured with session cookies or environment-based credentials to access protected pages. See the Technical Guide for details.
+**Q: Can it run against my existing Playwright project without the demo app?**
+A: Yes. Use `--project-dir`, `--test-file`, and `--base-url` to point at your running app.
 
 **Q: What is the heal success rate?**
-A: In testing, the agent heals 85-95% of selector-based failures. The remaining 5-15% are complex cases (dynamic IDs, heavy JavaScript rendering) that require human review.
+A: 85-95% for selector-based failures in both frameworks. Complex dynamic selectors may need human review.
 
 ---
 
 ## Getting Started Checklist
 
 - [ ] Python 3.11+ installed
-- [ ] pip install -r requirements.txt completed
-- [ ] playwright install chromium completed
-- [ ] .env file created with ANTHROPIC_API_KEY
-- [ ] Demo run completed (python main.py)
-- [ ] Reports directory reviewed
+- [ ] Node.js 18+ installed (for Node.js projects)
+- [ ] pip install -r requirements.txt
+- [ ] playwright install chromium
+- [ ] .env file configured with ANTHROPIC_API_KEY
+- [ ] Python demo run completed
+- [ ] Node.js demo run completed
+- [ ] Pointed at your real project tests
 - [ ] CI/CD integration configured
-- [ ] First real test suite run completed
 
 ---
 
-*Self-Healing Test Automation Agent v1.0.0 - Enterprise Edition*
-*For support: Refer to your enterprise support plan*
+*Self-Healing Test Automation Agent v1.1.0*
+*Supports: Python (pytest) | Node.js (@playwright/test)*
